@@ -1,8 +1,16 @@
 # Holler Scholar
 
-A World of Warcraft Forever addon for editing, saving, and reposting Trade messages with item and profession links intact.
+A World of Warcraft Forever addon for saving and reusing Trade ads, guild announcements, group posts, event notices, and replies with item and profession links intact.
 
-Install the `TradeReplay` folder under `Interface/AddOns` and reload the game. Holler Scholar keeps that folder name so your existing Trade Replay saved ads carry over. Use **Send Again** beside chat to resend your last Trade message. Left-click the minimap button to edit saved ads, or right-click to choose an ad to send directly. Use **Copy Ad** and **Paste Ad** for linked text.
+Install the `TradeReplay` folder under `Interface/AddOns` and reload the game. Holler Scholar keeps that folder name so your existing Trade Replay saved ads carry over. Use **Send Again** beside chat to resend your last Trade message. Left-click the minimap button for the Dispatch Board, or right-click to send from a compact menu. In the board, select a post to preview or pin it, and use **Manage Posts** to open the editor. Use **Copy Ad** and **Paste Ad** for linked text.
+
+Use **New Post** for a blank draft. An optional **Post name** appears in the sidebar and quick-send menu. Search matches both post names and message text, including the visible names of linked items.
+
+- Set **Category** to organize a post on the Dispatch Board. Set **To** separately to choose where the post sends. Existing ads default to Trade. Public channel numbers are looked up at send time. Whisper posts prompt for a recipient.
+- Add fields such as `{roles needed}` or `{start time}` in a message. **Fill & Send** opens the fields and a live preview.
+- Use **Duplicate** to start a new draft based on the current post. Unsaved changes to saved posts are restored when reopened. A card's tooltip shows the last confirmed send when WoW reports a matching message.
+- Open **Share** to copy a template code, or paste a code and select **Preview Import** before saving it.
+- Open **Settings** to choose Dispatch Teal, Warm Bronze, or High Contrast. The palette applies immediately, is saved per character, and can be reset.
 
 ## Development roadmap
 
@@ -13,7 +21,9 @@ flowchart TD
     B --> D["M3 · Organize posts and recover drafts"]
     C --> E["M4 · Share templates with other players"]
     D --> E
-    E --> F["M5 · Validate in WoW and publish a release"]
+    A --> F["M5 · Add selectable color palettes"]
+    E --> G["M6 · Validate in WoW and publish a release"]
+    F --> G
 ```
 
 ### M0 · Baseline
@@ -42,10 +52,19 @@ flowchart TD
 - Export and import selected templates as text for guild officers and event organizers. Preview the imported title, destination, and body before saving.
 - Test round trips, duplicates, unsupported versions, and malformed imports. Imported posts require a user action to send.
 
-### M5 · Release validation
+### M5 · Selectable color palettes
+
+- Add a **Color palette** selector to Holler Scholar's settings. Offer the current Dispatch teal, a warm bronze palette, and a high-contrast palette.
+- Preview and apply the selection immediately across the Dispatch Board, editor, and settings. Persist the selection per character across reloads and include a reset to the default.
+- Keep text, links, selected rows, disabled actions, and destination labels legible in each palette. Preserve post content and WoW's link colors when switching.
+- Test preset selection, reset, persistence, and fallback for older saved data. Inspect all palettes in the live client.
+
+### M6 · Release validation
 
 - Pass the Lua regression suite. In WoW Forever, verify editor layout, cursor placement, mouse selection, minimap clicks, and live sending to each supported destination.
 - Package only addon files, confirm a clean install and upgrade from Trade Replay, then tag the release and publish release notes.
+
+Implementation for M0–M5 is in the 2.0 build. The Lua suite covers destination resolution, template expansion, drafts, sharing, palette settings, and the original Trade workflow. Full live-channel delivery is the remaining stable-release gate.
 
 ## Tests
 
@@ -61,4 +80,4 @@ With `uv` on Windows:
 uv run --no-project --with lupa python -c "from lupa.lua51 import LuaRuntime; LuaRuntime().execute(open('tests/run.lua', encoding='utf-8').read())"
 ```
 
-The suite runs the installed addon's Lua against simulated WoW APIs. It can verify the content and destination passed to the send API. Client rendering, hardware-event acceptance, and live channel delivery need the in-game checks in M5.
+The suite runs the installed addon's Lua against simulated WoW APIs. It can verify the content and destination passed to the send API. Client rendering, hardware-event acceptance, and live channel delivery need the in-game checks in M6.
