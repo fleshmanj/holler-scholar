@@ -59,6 +59,8 @@ local function install(db)
     function widget:SetWidth(width) self.width = width end
     function widget:SetGradient(_, low, high) self.colors = {low, high} end
     function widget:SetVertexColor() self.colors = nil end
+    function widget:SetBackdropColor(...) self.backgroundColor = {...} end
+    function widget:SetBackdropBorderColor(...) self.borderColor = {...} end
     function widget:GetWidth() return self.width end
     function widget:SetHeight(height) self.height = height end
     function widget:SetScrollChild(child) self.child = child end
@@ -293,7 +295,9 @@ dispatch.channels = {8, "Trade", false}
 dispatch.minimap:OnClick("LeftButton")
 assert(dispatch.named.HollerScholarDispatchBoard:IsShown())
 assert(not dispatch.editor:IsShown())
-equal(dispatch.tiles[1].fill.colors[2][2], 0.31)
+local teal = dispatch.core.palettes.teal
+assert(dispatch.tiles[1].fill.colors[2][2] > teal.surface[2])
+equal(dispatch.tiles[1].borderColor[1], teal.accent[1])
 dispatch.feed:OnMouseWheel(-1)
 equal(dispatch.feed:GetVerticalScroll(), 0)
 dispatch.quickSend:OnClick()
@@ -400,6 +404,30 @@ bronze:click("High Contrast")
 equal(bronze.db.palette, "contrast")
 bronze:click("Reset palette")
 equal(bronze.db.palette, "teal")
+local paletteCount = 0
+local gradients = {}
+local function colorKey(color) return string.format("%.4f,%.4f,%.4f", color[1], color[2], color[3]) end
+for _, group in ipairs(release.core.paletteGroups) do
+    for _, id in ipairs(group.ids) do
+        local preset = release.core.palettes[id]
+        release:click(preset.name)
+        equal(release.db.palette, id)
+        assert(colorKey(preset.surface) ~= colorKey(preset.secondary))
+        assert(colorKey(preset.surface) ~= colorKey(preset.accent))
+        assert(colorKey(preset.secondary) ~= colorKey(preset.accent))
+        equal(colorKey(release.named.HollerScholarSettings.backgroundColor), colorKey(preset.surface))
+        equal(colorKey(release.tiles[1].borderColor), colorKey(preset.accent))
+        local colors = release.tiles[1].fill.colors[2]
+        local key = colorKey(colors)
+        assert(not gradients[key], "Duplicate palette gradient for " .. preset.name)
+        gradients[key] = true
+        paletteCount = paletteCount + 1
+    end
+end
+equal(paletteCount, 21)
+equal(install(release.db).db.palette, "dark")
+release:click("Reset palette")
+equal(release.db.palette, "teal")
 
 release:click("Share")
 local shareField = release.fields[3]

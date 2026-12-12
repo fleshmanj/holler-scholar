@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Holler Scholar
 ## Notes: Save and reuse linked chat announcements.
-## Version: 2.0.0
+## Version: 2.0.2
 ## SavedVariablesPerCharacter: TradeReplayDB
 
 Core.lua

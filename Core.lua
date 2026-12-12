@@ -1,5 +1,51 @@
 local _, core = ...
 
+core.paletteGroups = {
+    {name = "Original", ids = {"teal", "bronze", "contrast"}},
+    {name = "Color wheel", ids = {
+        "red", "vermilion", "orange", "amber", "yellow", "chartreuse",
+        "green", "mint", "cyan", "azure", "blue", "violet",
+        "magenta", "rose", "crimson",
+    }},
+    {name = "Styles", ids = {"wow", "modern", "dark"}},
+}
+
+local function rgb(hex)
+    local r = math.floor(hex / 0x10000)
+    local g = math.floor(hex / 0x100) % 0x100
+    local b = hex % 0x100
+    return {r / 255, g / 255, b / 255}
+end
+
+local function palette(name, surface, secondary, accent, flat)
+    return {name = name, surface = rgb(surface), secondary = rgb(secondary), accent = rgb(accent), flat = flat}
+end
+
+-- Each preset specifies a base surface, a contrasting control color, and a selection accent.
+core.palettes = {
+    teal = palette("Dispatch Teal", 0x10242B, 0x28575C, 0xD8A569),
+    bronze = palette("Warm Bronze", 0x2D1E17, 0x3B4A40, 0xE4A86C),
+    contrast = palette("High Contrast", 0x0D1020, 0x283B66, 0xFFD656),
+    red = palette("Red", 0x361C23, 0x365B56, 0xFF7675),
+    vermilion = palette("Vermilion", 0x40211E, 0x304F60, 0xFF9A6D),
+    orange = palette("Orange", 0x3C291D, 0x2B4C69, 0xFFAC62),
+    amber = palette("Amber", 0x392D1B, 0x3A476E, 0xF9BF58),
+    yellow = palette("Yellow", 0x35311B, 0x4C3D69, 0xF4DD66),
+    chartreuse = palette("Chartreuse", 0x2D331D, 0x513753, 0xC9E66E),
+    green = palette("Green", 0x203421, 0x5C3547, 0x83DB93),
+    mint = palette("Mint", 0x1D352A, 0x613C39, 0x85EDBD),
+    cyan = palette("Cyan", 0x17353F, 0x654237, 0x6DDFF2),
+    azure = palette("Azure", 0x1A2C42, 0x674C34, 0x7ABAF8),
+    blue = palette("Blue", 0x252747, 0x615032, 0x9DAAFF),
+    violet = palette("Violet", 0x312442, 0x505633, 0xCCA0FA),
+    magenta = palette("Magenta", 0x3C2140, 0x3A5A3B, 0xED90E1),
+    rose = palette("Rose", 0x3D2134, 0x345C49, 0xFFA3C9),
+    crimson = palette("Crimson", 0x391D2A, 0x325D60, 0xED769F),
+    wow = palette("WoW Classic", 0x311B13, 0x683423, 0xF5C058),
+    modern = palette("Modern", 0x202936, 0x334A66, 0x80DCDA, true),
+    dark = palette("Dark Mode", 0x13151A, 0x343745, 0xC6B1EC),
+}
+
 core.destinations = {
     TRADE = "Trade", GUILD = "Guild", PARTY = "Party", RAID = "Raid",
     INSTANCE_CHAT = "Instance", WHISPER = "Whisper",

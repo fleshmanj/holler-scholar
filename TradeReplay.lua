@@ -7,6 +7,7 @@ local draftDestination = "TRADE"
 local showTemplate, storeDraft, refreshBoard
 local pendingSends = {}
 local paletteName = "teal"
+local palettes = core.palettes
 
 local resendButton = CreateFrame("Button", "TradeReplayResendButton", UIParent, "UIPanelButtonTemplate")
 resendButton:SetSize(104, 22)
@@ -18,6 +19,7 @@ resendButton:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:SetText("Send Again")
     GameTooltip:AddLine(lastSent and lastSent.message or "Post a message in Trade first.", 1, 1, 1, true)
+    GameTooltip:AddLine("Holler Scholar sends one message when you choose to send or resend a post. It never posts on a timer. Follow Blizzard’s chat and advertising rules, use the appropriate channel, and avoid repetitive posting.", 0.8, 0.8, 0.8, true)
     GameTooltip:Show()
 end)
 resendButton:SetScript("OnLeave", function()
@@ -409,7 +411,6 @@ local function refreshSavedAds()
             row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
             row.selection = row:CreateTexture(nil, "BACKGROUND")
             row.selection:SetAllPoints()
-            row.selection:SetColorTexture(0.53, 0.34, 0.14, 0.55)
             row.caption = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
             row.caption:SetPoint("TOPLEFT", 5, -3)
             row.caption:SetPoint("BOTTOMRIGHT", -5, 3)
@@ -431,6 +432,8 @@ local function refreshSavedAds()
         end
         row.ad = ad
         row.caption:SetText(adTitle(ad))
+        local accent = palettes[paletteName].accent
+        row.selection:SetColorTexture(accent[1], accent[2], accent[3], 0.30)
         row.selection:SetShown(ad == selectedAd)
         row:Show()
     end
@@ -574,14 +577,22 @@ local beveledBackdrop = {
     insets = {left = 3, right = 3, top = 3, bottom = 3},
 }
 
+local function blend(base, secondary, amount, alpha)
+    return {
+        base[1] + (secondary[1] - base[1]) * amount,
+        base[2] + (secondary[2] - base[2]) * amount,
+        base[3] + (secondary[3] - base[3]) * amount,
+        alpha or 1,
+    }
+end
+
 local function setGradient(fill, bottom, top)
-    if paletteName == "bronze" then
-        bottom = {bottom[3], bottom[2] * 0.65, bottom[1] * 0.64, bottom[4]}
-        top = {top[3], top[2] * 0.72, top[1] * 0.65, top[4]}
-    elseif paletteName == "contrast" then
-        bottom = {0.025, 0.025, 0.03, bottom[4]}
-        top = {top[1] * 1.2, top[2] * 1.2, top[3] * 1.2, top[4]}
-    end
+    local preset = palettes[paletteName]
+    local low = math.min(1, math.max(bottom[1], bottom[2], bottom[3]) * 2)
+    local high = math.min(1, math.max(top[1], top[2], top[3]) * 2.65)
+    bottom = blend(preset.surface, preset.secondary, low, bottom[4])
+    top = blend(preset.surface, preset.secondary, high, top[4])
+    if preset.flat then bottom = top end
     if CreateColor then
         fill:SetColorTexture(1, 1, 1, 1)
         fill:SetGradient("VERTICAL", CreateColor(unpack(bottom)), CreateColor(unpack(top)))
@@ -609,6 +620,7 @@ local function dispatchButton(parent, text, width, action)
     control:SetBackdropBorderColor(0.68, 0.42, 0.25, 1)
     control.fill = gradient(control, "ARTWORK", {0.20, 0.105, 0.065, 1}, {0.41, 0.25, 0.15, 1})
     local caption = control:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    control.caption = caption
     caption:SetPoint("CENTER")
     control:SetFontString(caption)
     control:SetText(text)
@@ -896,7 +908,8 @@ refreshBoard = function()
     for index, tab in pairs(tabs) do
         local active = index == activeCategory
         setGradient(tab.fill, active and activeTabBottom or inactiveTabBottom, active and activeTabTop or inactiveTabTop)
-        tab:SetBackdropBorderColor(active and 0.77 or 0.26, active and 0.48 or 0.38, active and 0.31 or 0.40, 1)
+        local accent = palettes[paletteName].accent
+        tab:SetBackdropBorderColor(accent[1], accent[2], accent[3], active and 1 or 0.37)
     end
     drawer:SetShown(dispatchAd ~= nil)
     if dispatchAd then
@@ -965,7 +978,8 @@ refreshBoard = function()
         tile.send:SetText((#core.fields(ad.message) > 0 or ad.destination == "WHISPER") and "Fill & Send" or ("Send to " .. destinationLabel))
         local selected = ad == dispatchAd
         setGradient(tile.fill, selected and selectedCardBottom or idleCardBottom, selected and selectedCardTop or idleCardTop)
-        tile:SetBackdropBorderColor(selected and 0.91 or 0.34, selected and 0.53 or 0.49, selected and 0.31 or 0.51, 1)
+        local accent = palettes[paletteName].accent
+        tile:SetBackdropBorderColor(accent[1], accent[2], accent[3], selected and 1 or 0.44)
         tile:Show()
     end
     for index = #visible + 1, #tiles do tiles[index]:Hide() end
@@ -990,31 +1004,65 @@ for index = 0, #categories do
     tabs[index] = tab
 end
 
-local palettes = {teal = "Dispatch Teal", bronze = "Warm Bronze", contrast = "High Contrast"}
 local paletteStatus
+local paletteOptions = {}
 local function applyPalette(value)
     paletteName = palettes[value] and value or "teal"
     TradeReplayDB.palette = paletteName
-    local bronze = paletteName == "bronze"
-    local contrast = paletteName == "contrast"
-    editor:SetBackdropColor(bronze and 0.17 or 0.065, bronze and 0.105 or (contrast and 0.065 or 0.09), bronze and 0.072 or (contrast and 0.07 or 0.095), 1)
-    sidebarBackground:SetColorTexture(bronze and 0.23 or 0.09, bronze and 0.15 or (contrast and 0.09 or 0.14), bronze and 0.10 or (contrast and 0.10 or 0.16), 1)
-    settings:SetBackdropColor(bronze and 0.17 or 0.065, bronze and 0.105 or 0.09, bronze and 0.072 or 0.095, 1)
-    fillDialog:SetBackdropColor(bronze and 0.17 or 0.065, bronze and 0.105 or 0.09, bronze and 0.072 or 0.095, 1)
-    shareDialog:SetBackdropColor(bronze and 0.17 or 0.065, bronze and 0.105 or 0.09, bronze and 0.072 or 0.095, 1)
+    local preset = palettes[paletteName]
+    local accent = preset.accent
+    local panel, secondary = preset.surface, preset.secondary
+    for _, frame in ipairs({editor, settings, fillDialog, shareDialog, board, drawer}) do
+        frame:SetBackdropColor(panel[1], panel[2], panel[3], 1)
+        frame:SetBackdropBorderColor(accent[1], accent[2], accent[3], 0.8)
+    end
+    innerFrame:SetColorTexture(panel[1], panel[2], panel[3], 1)
+    sidebarBackground:SetColorTexture(unpack(blend(panel, secondary, 0.56)))
+    divider:SetColorTexture(accent[1], accent[2], accent[3], 0.5)
+    drawerRule:SetColorTexture(unpack(blend(secondary, accent, 0.35, 0.7)))
+    drawerNotch:SetColorTexture(accent[1], accent[2], accent[3], 0.8)
+    notchFill:SetColorTexture(unpack(blend(panel, secondary, 0.64)))
+    for _, row in ipairs(rows) do
+        row.selection:SetColorTexture(accent[1], accent[2], accent[3], 0.30)
+    end
     for fill, colors in pairs(themedFills) do setGradient(fill, colors[1], colors[2]) end
-    paletteStatus:SetText(palettes[paletteName])
+    for id, option in pairs(paletteOptions) do
+        local r, g, b = unpack(palettes[id].accent)
+        option:SetBackdropBorderColor(r, g, b, id == paletteName and 1 or 0.36)
+    end
+    paletteStatus:SetText(preset.name)
     if board:IsShown() then refreshBoard() end
 end
-settings = dialog("HollerScholarSettings", "Settings", 162)
+settings = dialog("HollerScholarSettings", "Settings", 392)
 local paletteTitle = settings:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 paletteTitle:SetPoint("TOPLEFT", 18, -36)
 paletteTitle:SetText("Color palette")
 paletteStatus = settings:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 paletteStatus:SetPoint("LEFT", paletteTitle, "RIGHT", 14, 0)
-for index, value in ipairs({"teal", "bronze", "contrast"}) do
-    local option = dispatchButton(settings, palettes[value], 145, function() applyPalette(value) end)
-    option:SetPoint("TOPLEFT", 18 + (index - 1) * 162, -75)
+local groupTop = 64
+for _, group in ipairs(core.paletteGroups) do
+    local heading = settings:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    heading:SetPoint("TOPLEFT", 18, -groupTop)
+    heading:SetText(group.name)
+    for index, id in ipairs(group.ids) do
+        local preset = palettes[id]
+        local option = dispatchButton(settings, preset.name, 152, function() applyPalette(id) end)
+        option:SetPoint("TOPLEFT", 18 + ((index - 1) % 3) * 164, -(groupTop + 18 + math.floor((index - 1) / 3) * 29))
+        option.caption:ClearAllPoints()
+        option.caption:SetPoint("LEFT", 48, 0)
+        for swatchIndex, color in ipairs({preset.surface, preset.secondary, preset.accent}) do
+            local outline = option:CreateTexture(nil, "OVERLAY")
+            outline:SetSize(10, 12)
+            outline:SetPoint("LEFT", 9 + (swatchIndex - 1) * 12, 0)
+            outline:SetColorTexture(0.75, 0.75, 0.75, 0.6)
+            local swatch = option:CreateTexture(nil, "OVERLAY", nil, 1)
+            swatch:SetPoint("TOPLEFT", outline, "TOPLEFT", 1, -1)
+            swatch:SetPoint("BOTTOMRIGHT", outline, "BOTTOMRIGHT", -1, 1)
+            swatch:SetColorTexture(color[1], color[2], color[3], 1)
+        end
+        paletteOptions[id] = option
+    end
+    groupTop = groupTop + 28 + math.ceil(#group.ids / 3) * 29
 end
 local resetPalette = dispatchButton(settings, "Reset palette", 112, function() applyPalette("teal") end)
 resetPalette:SetPoint("BOTTOMRIGHT", -18, 13)

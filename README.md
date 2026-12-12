@@ -10,7 +10,13 @@ Use **New Post** for a blank draft. An optional **Post name** appears in the sid
 - Add fields such as `{roles needed}` or `{start time}` in a message. **Fill & Send** opens the fields and a live preview.
 - Use **Duplicate** to start a new draft based on the current post. Unsaved changes to saved posts are restored when reopened. A card's tooltip shows the last confirmed send when WoW reports a matching message.
 - Open **Share** to copy a template code, or paste a code and select **Preview Import** before saving it.
-- Open **Settings** to choose Dispatch Teal, Warm Bronze, or High Contrast. The palette applies immediately, is saved per character, and can be reset.
+- Open **Settings** to browse 21 palettes. Each shows three swatches for the main surface, secondary panels and controls, and selection accents. Choose from the original three, 15 color-wheel palettes, or WoW Classic, Modern, and Dark Mode. Changes apply immediately and are saved per character. **Reset palette** restores Dispatch Teal.
+
+## Chat-use notice
+
+Holler Scholar sends one message when you choose to send or resend a post. It never posts on a timer. Follow Blizzard’s chat and advertising rules, use the appropriate channel, and avoid repetitive posting.
+
+[Blizzard’s In-Game Advertising rules](https://us.support.blizzard.com/en/help/article/187406) · [Blizzard’s UI Add-On Development Policy](https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642/1)
 
 ## Development roadmap
 
