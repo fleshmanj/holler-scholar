@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: Holler Scholar
+## Notes: Edit and resend your latest Trade message.
+## Version: 1.6.1
+## SavedVariablesPerCharacter: TradeReplayDB
+
+TradeReplay.lua
